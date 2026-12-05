@@ -1,0 +1,856 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SkillBridge{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================
+   SKILLBRIDGE DASHBOARD
+===================================== */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    overflow-x: hidden;
+}
+
+.dashboard-hero {
+    background: linear-gradient(135deg, #f1edff, #ffffff);
+    border: 1px solid #eee9ff;
+    padding: 32px;
+    border-radius: 20px;
+}
+
+.dashboard-hero h2 {
+    font-size: clamp(23px, 4vw, 32px);
+    font-weight: 800;
+    color: #19172b;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-hero .eyebrow {
+    color: #7655e8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.dashboard-hero .muted {
+    color: #777386;
+    font-size: 16px;
+}
+
+.dashboard-hero .btn {
+    border-radius: 10px;
+    padding: 12px 24px;
+    white-space: normal;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #eeeaf5;
+    border-radius: 18px;
+    padding: 22px;
+    height: 100%;
+    box-shadow: 0 4px 16px rgba(35, 25, 70, 0.04);
+    overflow-wrap: anywhere;
+}
+
+.stat-card small {
+    color: #777386;
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    color: #19172b;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.stat-card span {
+    color: #8a7ab8;
+    font-size: 13px;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #eeeaf5;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(35, 25, 70, 0.04);
+    min-width: 0;
+}
+
+.panel h5 {
+    color: #211d35;
+    font-weight: 750;
+}
+
+.muted {
+    color: #888398;
+}
+
+.skill-tile {
+    background: #fff;
+    border: 1px solid #eeeaf5;
+    border-radius: 15px;
+    padding: 16px;
+    height: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.skill-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(35, 25, 70, 0.08);
+}
+
+.skill-tile img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.skill-tile h6 {
+    color: #211d35;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.skill-tile p {
+    color: #777386;
+    font-size: 14px;
+}
+
+.tag {
+    display: inline-block;
+    background: #f0edff;
+    color: #7252df;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.goal-line {
+    border-bottom: 1px solid #f0edf5;
+    padding-bottom: 12px;
+}
+
+.goal-line:last-child {
+    border-bottom: none;
+}
+
+.goal-line progress {
+    accent-color: #7955ed;
+}
+
+.dashboard-page a {
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .btn {
+    white-space: normal;
+}
+
+/* Tablet and mobile */
+@media (max-width: 767px) {
+    .dashboard-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .dashboard-hero {
+        padding: 22px 18px;
+        margin-bottom: 18px !important;
+    }
+
+    .dashboard-hero .d-flex {
+        align-items: stretch !important;
+    }
+
+    .dashboard-hero .btn {
+        width: 100%;
+        display: block;
+    }
+
+    .dashboard-hero .muted {
+        font-size: 15px;
+    }
+
+    .stat-card {
+        padding: 15px 13px;
+        border-radius: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 27px;
+        margin: 10px 0;
+    }
+
+    .stat-card small {
+        font-size: 13px;
+    }
+
+    .stat-card span {
+        font-size: 12px;
+    }
+
+    .panel {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    .skill-tile {
+        padding: 13px;
+    }
+
+    .skill-tile img {
+        height: 145px !important;
+    }
+
+    .dashboard-page .row {
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 12px;
+    }
+}
+
+/* Very small mobile screens */
+@media (max-width: 360px) {
+    .dashboard-hero {
+        padding: 18px 14px;
+    }
+
+    .dashboard-hero h2 {
+        font-size: 22px;
+    }
+
+    .stat-card {
+        padding: 13px 10px;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
+
+    .stat-card small {
+        font-size: 12px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+}
+</style>
+
+
+<div class="container-fluid py-3 dashboard-page">
+
+    <!-- DASHBOARD HEADER -->
+    <div class="dashboard-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                {% if is_admin %}
+                    <span class="eyebrow">ADMIN WORKSPACE</span>
+                {% else %}
+                    <span class="eyebrow">STUDENT WORKSPACE</span>
+                {% endif %}
+
+                <h2 class="mt-2 mb-2">
+                    Welcome back,
+                    {{ request.session.student_name|default:request.user.username }} 👋
+                </h2>
+
+                <p class="muted mb-0">
+                    {% if is_admin %}
+                        Manage students, skills and mentorship activities.
+                    {% else %}
+                        Discover new skills and track your learning journey.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if is_admin %}
+                <a class="btn btn-primary px-4"
+                   href="{% url 'skill_add' %}">
+                    + Add a Skill
+                </a>
+            {% else %}
+                <a class="btn btn-primary px-4"
+                   href="{% url 'explore_skills' %}">
+                    Explore Skills
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- ADMIN STATISTICS -->
+    {% if is_admin %}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small>Total Students</small>
+                    <span>👨‍🎓</span>
+                </div>
+                <h2>{{ total_students|default:0 }}</h2>
+                <span>Registered students</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small>Total Skills</small>
+                    <span>📚</span>
+                </div>
+                <h2>{{ total_skills|default:0 }}</h2>
+                <span>Available listings</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small>Pending Requests</small>
+                    <span>⏳</span>
+                </div>
+                <h2>{{ pending|default:0 }}</h2>
+                <span>Need attention</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small>Accepted Requests</small>
+                    <span>🤝</span>
+                </div>
+                <h2>{{ accepted|default:0 }}</h2>
+                <span>Successful connections</span>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- STUDENT STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <small>📚 Available Skills</small>
+                <h2>{{ available_skills|default:0 }}</h2>
+                <span>Explore opportunities</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <small>📨 My Requests</small>
+                <h2>{{ incoming|default:0 }}</h2>
+                <span>Requests sent</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <small>⏳ Pending Requests</small>
+                <h2>{{ pending|default:0 }}</h2>
+                <span>Waiting for response</span>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <small>🤝 Accepted Requests</small>
+                <h2>{{ accepted|default:0 }}</h2>
+                <span>Learning connections</span>
+            </div>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- STUDENT RECOMMENDATIONS -->
+    {% if not is_admin %}
+
+    <div class="panel mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+            <div>
+                <h5 class="mb-1">⭐ Recommended Skills For You</h5>
+
+                <p class="muted mb-0">
+                    {% if learning_interests %}
+                        Based on your learning interests:
+                        {{ learning_interests }}
+                    {% else %}
+                        Add skills you want to learn in your profile to get personalized recommendations.
+                    {% endif %}
+                </p>
+            </div>
+
+            <a href="{% url 'profile' %}"
+               class="btn btn-outline-primary btn-sm">
+                Update Interests
+            </a>
+
+        </div>
+
+        <div class="row g-3">
+
+            {% for skill in recommended_skills %}
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="skill-tile">
+
+                    {% if skill.thumbnail %}
+                        <img src="{{ skill.thumbnail.url }}"
+                             alt="{{ skill.title }}"
+                             class="img-fluid mb-3"
+                             style="height:150px;">
+                    {% else %}
+                        <div class="rounded mb-3 d-flex justify-content-center align-items-center"
+                             style="height:150px;background:#f0edff;">
+                            <span class="muted">📚 Skill</span>
+                        </div>
+                    {% endif %}
+
+                    <span class="tag">{{ skill.category }}</span>
+
+                    <h6 class="mt-2">{{ skill.title }}</h6>
+
+                    <p>{{ skill.description|truncatewords:18 }}</p>
+
+                    <small>
+                        By {{ skill.owner.username }}
+                        · {{ skill.skill_level }}
+                    </small>
+
+                    <div class="mt-3">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>Skill Match</strong>
+                            <strong>{{ skill.match_percentage|default:0 }}%</strong>
+                        </div>
+
+                        <div class="progress"
+                             style="height:9px;"
+                             role="progressbar"
+                             aria-valuenow="{{ skill.match_percentage|default:0 }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar"
+                                 style="width: {{ skill.match_percentage|default:0 }}%;">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-3">
+
+                        {% if skill.review_count %}
+                            <strong>
+                                ⭐ {{ skill.average_rating|floatformat:1 }}/5
+                            </strong>
+                            <small class="muted">
+                                ({{ skill.review_count }} reviews)
+                            </small>
+                        {% else %}
+                            <small class="muted">⭐ No reviews yet</small>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="mt-3">
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{% url 'skill_detail' skill.pk %}">
+                            View Details
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12 text-center py-4">
+
+                <h6>No recommendations available yet.</h6>
+
+                <p class="muted">
+                    {% if learning_interests %}
+                        We couldn't find matching skills. Try adding different interests.
+                    {% else %}
+                        Add interests such as Python, Java, Web Development or Data Science.
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'profile' %}"
+                   class="btn btn-primary btn-sm">
+                    Add Learning Interests
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <div class="row g-4">
+
+        <!-- RECENT SKILLS -->
+        <div class="col-lg-8">
+
+            <div class="panel">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                    <div>
+                        <h5 class="mb-1">Recently Added Skills</h5>
+                        <p class="muted mb-0">
+                            Discover the latest skills shared on SkillBridge.
+                        </p>
+                    </div>
+
+                    <a href="{% url 'explore_skills' %}">
+                        Explore All →
+                    </a>
+
+                </div>
+
+                <div class="row g-3 mt-2">
+
+                    {% for skill in recent_skills %}
+
+                    <div class="col-md-6">
+
+                        <div class="skill-tile">
+
+                            <a href="{% url 'skill_detail' skill.pk %}"
+                               class="text-decoration-none">
+
+                                {% if skill.thumbnail %}
+                                    <img src="{{ skill.thumbnail.url }}"
+                                         alt="{{ skill.title }}"
+                                         class="img-fluid mb-3"
+                                         style="height:170px;">
+                                {% else %}
+                                    <div class="rounded mb-3 d-flex justify-content-center align-items-center"
+                                         style="height:170px;background:#f0edff;">
+                                        <span class="muted">📚 No image available</span>
+                                    </div>
+                                {% endif %}
+
+                                <span class="tag">{{ skill.category }}</span>
+
+                                <h6 class="mt-2">{{ skill.title }}</h6>
+
+                                <p>
+                                    {{ skill.description|truncatewords:16 }}
+                                </p>
+
+                                <small>
+                                    By {{ skill.owner.username }}
+                                    · {{ skill.skill_level }}
+                                </small>
+
+                            </a>
+
+                            <div class="mt-3">
+                                <a class="btn btn-outline-primary btn-sm"
+                                   href="{% url 'skill_detail' skill.pk %}">
+                                    View Details
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <div class="col-12 text-center py-4">
+                        <p class="muted">No skills available yet.</p>
+
+                        {% if is_admin %}
+                            <a href="{% url 'skill_add' %}"
+                               class="btn btn-primary btn-sm">
+                                Add First Skill
+                            </a>
+                        {% else %}
+                            <a href="{% url 'explore_skills' %}"
+                               class="btn btn-primary btn-sm">
+                                Explore Skills
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="mt-3">
+                    <a class="btn btn-outline-primary btn-sm"
+                       href="{% url 'explore_skills' %}">
+                        Explore Skills
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="col-lg-4">
+
+            {% if not is_admin %}
+
+            <!-- STUDENT LEARNING GOALS -->
+            <div class="panel">
+
+                <h5>🎯 My Learning Goals</h5>
+
+                {% for goal in goals %}
+
+                <div class="goal-line mb-3">
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <b>{{ goal.skill_name }}</b>
+                        <small>{{ goal.progress_percentage|default:0 }}%</small>
+                    </div>
+
+                    <progress class="mt-2 w-100"
+                              style="height:9px;"
+                              value="{{ goal.progress_percentage|default:0 }}"
+                              max="100"
+                              aria-label="{{ goal.skill_name }} progress">
+                        {{ goal.progress_percentage|default:0 }}%
+                    </progress>
+
+                    <small class="muted">{{ goal.status }}</small>
+
+                </div>
+
+                {% empty %}
+
+                <p class="muted">
+                    Add a learning goal to track your progress.
+                </p>
+
+                {% endfor %}
+
+                <a class="btn btn-outline-primary btn-sm mt-2"
+                   href="{% url 'goals' %}">
+                    View Learning Tracker
+                </a>
+
+            </div>
+
+            {% else %}
+
+            <!-- ADMIN MENTORSHIP MANAGEMENT -->
+            <div class="panel">
+
+                <h5>🤝 Mentorship Management</h5>
+
+                <p class="muted">
+                    Review incoming student requests and manage mentorship connections.
+                </p>
+
+                <div class="row g-2 mb-3">
+
+                    <div class="col-6">
+                        <div class="rounded p-3 text-center"
+                             style="background:#fff4dc;">
+                            <h4 class="mb-0">{{ pending|default:0 }}</h4>
+                            <small>Pending</small>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="rounded p-3 text-center"
+                             style="background:#e7f8ee;">
+                            <h4 class="mb-0">{{ accepted|default:0 }}</h4>
+                            <small>Accepted</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <a class="btn btn-primary btn-sm"
+                   href="{% url 'requests' %}">
+                    Manage Requests
+                </a>
+
+                <hr>
+
+                <p class="mb-1">
+                    <strong>{{ incoming|default:0 }}</strong>
+                    total incoming requests
+                </p>
+
+                <p class="muted mb-0">
+                    {{ unread_count|default:0 }} unread notifications
+                </p>
+
+            </div>
+
+            <!-- RECENT MENTORSHIP REQUESTS -->
+            <div class="panel mt-3">
+
+                <h5>Recent Mentorship Requests</h5>
+
+                <p class="muted">
+                    Latest students requesting mentorship.
+                </p>
+
+                {% for item in recent_requests %}
+
+                    <div class="border-bottom py-3">
+
+                        <strong>{{ item.requester.username }}</strong>
+
+                        <p class="mb-1">
+                            Requested: {{ item.skill.title }}
+                        </p>
+
+                        <small class="muted">
+                            {{ item.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                        <div class="mt-2">
+
+                            {% if item.status == "Pending" %}
+                                <span class="badge bg-warning text-dark">
+                                    {{ item.status }}
+                                </span>
+                            {% elif item.status == "Accepted" %}
+                                <span class="badge bg-success">
+                                    {{ item.status }}
+                                </span>
+                            {% elif item.status == "Rejected" %}
+                                <span class="badge bg-danger">
+                                    {{ item.status }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ item.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="muted">
+                        No mentorship requests yet.
+                    </p>
+
+                {% endfor %}
+
+                <a href="{% url 'requests' %}"
+                   class="btn btn-outline-primary btn-sm mt-3">
+                    View All Requests
+                </a>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- NOTIFICATIONS -->
+            <div class="panel mt-3">
+
+                <h5>🔔 Notifications</h5>
+
+                <p class="muted mb-2">
+                    You have
+                    <strong>{{ unread_count|default:0 }}</strong>
+                    unread updates.
+                </p>
+
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{% url 'notifications' %}">
+                    Open Notifications →
+                </a>
+
+            </div>
+
+
+            <!-- QUICK LINKS -->
+            <div class="panel mt-3">
+
+                <h5>Quick Links</h5>
+
+                <div class="d-grid gap-2">
+
+                    <a href="{% url 'explore_skills' %}"
+                       class="btn btn-light text-start">
+                        📚 Explore Skills
+                    </a>
+
+                    <a href="{% url 'chat_inbox' %}"
+                       class="btn btn-light text-start">
+                        💬 Messages
+                    </a>
+
+                    <a href="{% url 'profile' %}"
+                       class="btn btn-light text-start">
+                        👤 My Profile
+                    </a>
+
+                    {% if is_admin %}
+                        <a href="{% url 'admin_students' %}"
+                           class="btn btn-light text-start">
+                            👨‍🎓 Manage Students
+                        </a>
+                    {% else %}
+                        <a href="{% url 'saved_skills' %}"
+                           class="btn btn-light text-start">
+                            ⭐ Saved Skills
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

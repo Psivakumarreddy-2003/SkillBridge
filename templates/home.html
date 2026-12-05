@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}SkillBridge | Learn together{% endblock %}
+{% block content %}<section class="hero"><div class="row align-items-center"><div class="col-lg-7">
+<span class="eyebrow">STUDENT SKILL EXCHANGE</span><h1>Share what you know.<br><span>Learn what you love.</span></h1>
+<p class="lead">Connect with students, exchange skills and find mentors across your campus community.</p>
+<a class="btn btn-primary btn-lg me-2" href="{% url 'register' %}">Get started</a><a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Sign in</a>
+</div><div class="col-lg-5"><div class="hero-card"><div class="orb">✦</div><h4>Grow through collaboration</h4><p>Python · UI/UX · Data Science · Design · Communication</p><div class="mini-stat"><b>01</b> Discover skills <b>02</b> Exchange knowledge</div></div></div></div></section>
+<div class="row g-3 mt-4">{% for name,desc in features %}<div class="col-md-4"><div class="panel h-100"><h5>{{ name }}</h5><p class="muted">{{ desc }}</p></div></div>{% endfor %}</div>{% endblock %}

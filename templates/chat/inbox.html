@@ -1,0 +1,296 @@
+
+{% extends "base.html" %}
+
+{% block title %}Messages | SkillBridge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-user-card {
+        transition: all 0.2s ease;
+    }
+
+    .chat-user-card:hover {
+        background: #f8f7ff;
+        border-color: #a78bfa !important;
+        transform: translateY(-2px);
+    }
+
+    .user-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .status-dot.online {
+        background: #16a34a;
+        box-shadow: 0 0 5px rgba(22, 163, 74, 0.4);
+    }
+
+    .status-dot.offline {
+        background: #9ca3af;
+    }
+
+    .status-label.online {
+        color: #16a34a;
+    }
+
+    .status-label.offline {
+        color: #888;
+    }
+
+    .unread-badge {
+        display: none;
+    }
+
+    .unread-badge.has-unread {
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Messages</h2>
+        <p class="text-muted">Connect with the SkillBridge community.</p>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+
+            {% if is_admin %}
+
+                <h5 class="fw-bold mb-3">Students</h5>
+
+                {% for student in students %}
+                    <a href="{% url 'chat_room' student.pk %}"
+                       class="text-decoration-none text-dark">
+
+                        <div class="chat-user-card d-flex align-items-center justify-content-between border rounded-3 p-3 mb-3">
+
+                            <div class="flex-grow-1">
+
+                                <h6 class="fw-bold mb-1">
+                                    {{ student.get_full_name|default:student.username }}
+                                </h6>
+
+                                <small class="text-muted">
+                                    {{ student.username }}
+                                </small>
+
+                                <div class="user-status"
+                                     data-user-status="{{ student.id }}">
+                                    <span class="status-dot offline"></span>
+                                    <span class="status-label offline">Offline</span>
+                                </div>
+
+                                <div class="mt-2">
+
+                                    {% if student.last_message %}
+                                        <small class="text-muted">
+                                            {% if student.last_message.sender_id == request.user.id %}
+                                                You:
+                                            {% endif %}
+                                            {{ student.last_message.message|truncatechars:55 }}
+                                        </small>
+
+                                        <div>
+                                            <small class="text-secondary">
+                                                {{ student.last_message.created_at|date:"d M, h:i A" }}
+                                            </small>
+                                        </div>
+                                    {% else %}
+                                        <small class="text-muted">
+                                            No messages yet. Start a conversation.
+                                        </small>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column align-items-end gap-2 ms-3">
+
+                                <span
+                                    class="badge bg-danger unread-badge {% if student.unread_count > 0 %}has-unread{% endif %}"
+                                    data-unread-user="{{ student.id }}">
+                                    <span class="unread-number">{{ student.unread_count }}</span> New
+                                </span>
+
+                                <span class="btn btn-sm btn-primary">
+                                    Open Chat
+                                </span>
+
+                            </div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="text-muted">No students registered yet.</p>
+                {% endfor %}
+
+            {% else %}
+
+                <h5 class="fw-bold mb-3">Contact Admin</h5>
+
+                {% if admin_user %}
+
+                    <a href="{% url 'chat_room' admin_user.pk %}"
+                       class="text-decoration-none text-dark">
+
+                        <div class="chat-user-card border rounded-3 p-3 d-flex align-items-center justify-content-between">
+
+                            <div class="flex-grow-1">
+
+                                <h6 class="fw-bold mb-1">SkillBridge Admin</h6>
+
+                                <small class="text-muted">
+                                    {{ admin_user.username }}
+                                </small>
+
+                                <div class="user-status"
+                                     data-user-status="{{ admin_user.id }}">
+                                    <span class="status-dot offline"></span>
+                                    <span class="status-label offline">Offline</span>
+                                </div>
+
+                                <div class="mt-2">
+
+                                    {% if admin_last_message %}
+                                        <small class="text-muted">
+                                            {% if admin_last_message.sender_id == request.user.id %}
+                                                You:
+                                            {% endif %}
+                                            {{ admin_last_message.message|truncatechars:55 }}
+                                        </small>
+
+                                        <div>
+                                            <small class="text-secondary">
+                                                {{ admin_last_message.created_at|date:"d M, h:i A" }}
+                                            </small>
+                                        </div>
+                                    {% else %}
+                                        <small class="text-muted">
+                                            Ask your questions here.
+                                        </small>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column align-items-end gap-2 ms-3">
+
+                                <span
+                                    class="badge bg-danger unread-badge {% if admin_unread_count > 0 %}has-unread{% endif %}"
+                                    data-unread-user="{{ admin_user.id }}">
+                                    <span class="unread-number">{{ admin_unread_count }}</span> New
+                                </span>
+
+                                <span class="btn btn-sm btn-primary">
+                                    Open Chat
+                                </span>
+
+                            </div>
+                        </div>
+                    </a>
+
+                {% else %}
+                    <p class="text-muted">
+                        Admin account is currently unavailable.
+                    </p>
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+
+    function updateUserStatus(userId, isOnline) {
+        const elements = document.querySelectorAll(
+            '[data-user-status="' + Number(userId) + '"]'
+        );
+
+        elements.forEach(function (element) {
+            const dot = element.querySelector(".status-dot");
+            const label = element.querySelector(".status-label");
+
+            if (!dot || !label) return;
+
+            dot.classList.toggle("online", isOnline);
+            dot.classList.toggle("offline", !isOnline);
+
+            label.classList.toggle("online", isOnline);
+            label.classList.toggle("offline", !isOnline);
+
+            label.textContent = isOnline ? "Online" : "Offline";
+        });
+    }
+
+    function updateAllOnlineUsers(userIds) {
+        document.querySelectorAll("[data-user-status]").forEach(
+            function (element) {
+                const userId = Number(
+                    element.getAttribute("data-user-status")
+                );
+
+                updateUserStatus(userId, userIds.includes(userId));
+            }
+        );
+    }
+
+    function updateUnreadCount(userId, count) {
+        const elements = document.querySelectorAll(
+            '[data-unread-user="' + Number(userId) + '"]'
+        );
+
+        elements.forEach(function (element) {
+            const number = element.querySelector(".unread-number");
+
+            if (!number) return;
+
+            const unread = Math.max(0, Number(count) || 0);
+
+            number.textContent = unread;
+            element.classList.toggle("has-unread", unread > 0);
+        });
+    }
+
+    window.addEventListener("skillbridge-online-users", function (event) {
+        const userIds = (event.detail.userIds || []).map(Number);
+        updateAllOnlineUsers(userIds);
+    });
+
+    window.addEventListener("skillbridge-presence", function (event) {
+        updateUserStatus(event.detail.userId, event.detail.online);
+    });
+
+    window.addEventListener("skillbridge-unread-count", function (event) {
+        updateUnreadCount(
+            event.detail.userId,
+            event.detail.unreadCount
+        );
+    });
+
+    if (window.skillBridgeOnlineUsers) {
+        updateAllOnlineUsers(
+            Array.from(window.skillBridgeOnlineUsers).map(Number)
+        );
+    }
+
+})();
+</script>
+{% endblock %}

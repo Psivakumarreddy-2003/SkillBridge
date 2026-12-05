@@ -1,0 +1,624 @@
+:root{--ink:#17172b;--muted:#77788e;--purple:#6c4cf1;--purple2:#9a72ff;--line:#ececf4}
+body{background:#f7f7fc;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.topbar{background:#17162b;padding:14px 0}.navbar-brand{font-size:1.35rem;letter-spacing:-.5px}.navbar-brand span{color:#a994ff}.nav-link{color:#d9d7e8!important;font-size:.93rem}.nav-link:hover{color:#fff!important}
+.btn-primary{background:linear-gradient(110deg,var(--purple),var(--purple2));border:0;box-shadow:0 7px 18px #7656ef30}.btn-primary:hover{background:#5838dc}
+.hero{background:radial-gradient(circle at 85% 15%,#4c3b83 0,#282342 36%,#17162b 78%);border-radius:26px;padding:64px 7%;color:white;overflow:hidden}.hero h1{font-size:clamp(2.5rem,5vw,4.2rem);font-weight:800;letter-spacing:-2px;line-height:1.06;margin:16px 0}.hero h1 span{color:#b7a6ff}.hero .lead{color:#c8c5d9;max-width:570px;margin-bottom:28px}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:1.8px;color:#8b70ff}.hero .eyebrow{color:#c1b4ff}.hero-card{background:#ffffff12;border:1px solid #ffffff28;border-radius:22px;padding:30px;backdrop-filter:blur(8px);min-height:240px}.hero-card p{color:#d0cce1}.orb{font-size:2.5rem;color:#b9a8ff}.mini-stat{display:flex;gap:12px;flex-wrap:wrap;color:#ddd8f2;font-size:.8rem;margin-top:28px}
+.page-title{font-weight:800;letter-spacing:-.8px}.muted{color:var(--muted)}.panel,.stat-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #25204a08}.stat-card{min-height:135px}.stat-card small{color:var(--muted)}.stat-card h2{font-size:2.2rem;font-weight:800;margin:8px 0 0}.stat-card span{font-size:.82rem;color:#8c7ae0}.skill-tile{display:block;text-decoration:none;color:inherit;background:#faf9ff;border:1px solid #efedfa;border-radius:14px;padding:17px;height:100%}.skill-tile:hover{border-color:#a895ff;transform:translateY(-2px)}.skill-tile p{color:var(--muted);font-size:.9rem}.tag{display:inline-block;background:#eee9ff;color:#6747db;border-radius:30px;padding:4px 10px;font-size:.72rem;font-weight:700}.goal-line{margin:18px 0}.progress{height:8px;background:#efedf8;border-radius:10px}.progress-bar{background:linear-gradient(90deg,#6948ec,#a38aff);border-radius:10px}.form-shell{max-width:520px;margin:20px auto;background:white;border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:0 12px 40px #25204a0b}.form-shell.wide{max-width:760px}.form-shell h2{font-weight:800;margin:8px 0 5px}.form-shell form p{margin:14px 0}.form-shell label{font-weight:650;font-size:.9rem}.form-control,select,textarea{border:1px solid #e5e3ef!important;border-radius:10px!important;padding:10px 12px!important}.form-control:focus,textarea:focus{box-shadow:0 0 0 3px #8064f122!important;border-color:#9c88f6!important}.form-shell ul.errorlist{color:#c33}.searchbar{display:flex;gap:10px}.searchbar input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 15px}.thumb{width:100%;height:145px;object-fit:cover;border-radius:12px;margin-bottom:14px}.detail-panel{max-width:850px;margin:auto;padding:32px}.detail-img{width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:18px}.request-row{padding:16px 0;border-bottom:1px solid var(--line)}.request-row:last-child{border:0}.status{font-size:.75rem;background:#f0edff;color:#6548cf;padding:4px 9px;border-radius:20px}.unread{background:#faf8ff;padding-left:12px;border-left:3px solid #7859ee}.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover}.footer{margin-top:60px;padding:24px 0;background:#17162b;color:#aaa7bd;font-size:.85rem}
+a{color:#674ce0;text-decoration:none}a:hover{color:#4b32bc}
+
+/* =================================
+   EXPLORE SKILLS PAGE
+================================= */
+
+.goal-progress {
+    width: 100%;
+    height: 10px;
+    display: block;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.goal-progress::-webkit-progress-bar {
+    background-color: #e9e5f5;
+    border-radius: 10px;
+}
+
+.goal-progress::-webkit-progress-value {
+    background-color: #6c4cf1;
+    border-radius: 10px;
+}
+
+.goal-progress::-moz-progress-bar {
+    background-color: #6c4cf1;
+    border-radius: 10px;
+}
+
+
+.skill-container {
+    padding: 35px 10px;
+}
+
+.explore-heading h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.explore-heading p {
+    color: #77788e;
+    font-size: 1.05rem;
+}
+
+/* Search */
+
+.search-form {
+    display: flex;
+    gap: 12px;
+    margin: 28px 0;
+}
+
+.search-form input {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    outline: none;
+}
+
+.search-form input:focus {
+    border-color: #7651ed;
+}
+
+.search-form button {
+    padding: 14px 25px;
+    background: linear-gradient(110deg, #6c4cf1, #9a72ff);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+}
+
+/* Skills Grid */
+
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    align-items: stretch;
+}
+
+/* Skill Cards */
+
+.skill-card {
+    background: white;
+    padding: 27px;
+    border-radius: 18px;
+    border: 1px solid #ececf4;
+    box-shadow: 0 8px 28px rgba(37, 32, 74, 0.08);
+    transition: 0.3s;
+}
+
+.skill-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(37, 32, 74, 0.15);
+}
+
+.skill-card h2 {
+    color: #7651ed;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.skill-card p {
+    color: #555;
+    margin-bottom: 17px;
+    line-height: 1.6;
+}
+
+/* Skill Images */
+
+.skill-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+/* View Details Button */
+
+.view-btn {
+    display: inline-block;
+    background: linear-gradient(110deg, #6c4cf1, #9a72ff);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    margin-top: 10px;
+    text-decoration: none;
+}
+
+.view-btn:hover {
+    background: #5838dc;
+    color: white;
+}
+
+/* No Skills Found */
+
+.empty-skills {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 15px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+    .skill-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .skill-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .explore-heading h1 {
+        font-size: 2rem;
+    }
+}
+.skill-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+/* Explore Skills Filter Layout */
+.skill-container .search-form {
+    display: grid;
+    grid-template-columns: 1.3fr 1.5fr 1.5fr 1.5fr auto auto;
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+}
+
+.skill-container .search-form input,
+.skill-container .search-form select {
+    width: 100%;
+    min-width: 0;
+    height: 55px;
+}
+
+.skill-container .search-form button,
+.skill-container .search-form a {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 992px) {
+    .skill-container .search-form {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .skill-container .search-form {
+        grid-template-columns: 1fr;
+    }
+}
+/* Final Explore Skills Filter Fix */
+
+.skill-container .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.skill-container .search-form input {
+    flex: 1.5 1 280px;
+    min-width: 280px;
+}
+
+.skill-container .search-form select {
+    flex: 1.5 1 190px;
+    min-width: 190px;
+}
+
+.skill-container .search-form button[type="submit"] {
+    flex: 0 0 130px;
+    min-width: 130px;
+    white-space: nowrap;
+    padding: 10px 12px;
+}
+
+.skill-container .search-form a {
+    flex: 0 0 80px;
+    min-width: 80px;
+    white-space: nowrap;
+}
+
+.skill-container .search-form input,
+.skill-container .search-form select,
+.skill-container .search-form button,
+.skill-container .search-form a {
+    height: 55px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 576px) {
+    .skill-container .search-form input,
+    .skill-container .search-form select,
+    .skill-container .search-form button,
+    .skill-container .search-form a {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+    }
+}
+/* SkillBridge Pagination */
+
+.pagination-container {
+    padding: 20px 0;
+}
+
+.pagination .page-link {
+    color: #6c4cf1;
+    border: 1px solid #e5e1f5;
+    padding: 10px 16px;
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #6c4cf1, #9a72ff);
+    border-color: #6c4cf1;
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background-color: #f1edff;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #999;
+}
+
+/* =========================================
+   SKILLBRIDGE RESPONSIVE DASHBOARD
+========================================= */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+    box-sizing: border-box;
+}
+
+/* Dashboard welcome section */
+
+.dashboard-page .dashboard-hero {
+    padding: 28px !important;
+    min-width: 0;
+}
+
+.dashboard-page .dashboard-welcome {
+    min-width: 0;
+    flex: 1 1 250px;
+}
+
+.dashboard-page .page-title {
+    font-size: clamp(22px, 4vw, 32px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .dashboard-main-button {
+    flex-shrink: 0;
+}
+
+/* Statistics cards */
+
+.dashboard-page .stat-card {
+    min-width: 0;
+    height: 100%;
+    padding: 22px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .stat-card h2 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.dashboard-page .stat-card small,
+.dashboard-page .stat-card span {
+    overflow-wrap: anywhere;
+}
+
+/* Dashboard panels */
+
+.dashboard-page .panel {
+    min-width: 0;
+    max-width: 100%;
+    padding: 22px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* Skill tiles */
+
+.dashboard-page .skill-tile {
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .dashboard-skill-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+.dashboard-page .dashboard-image-placeholder {
+    width: 100%;
+    height: 170px;
+    background: #f0edff;
+}
+
+/* Skill descriptions */
+
+.dashboard-page .skill-tile p {
+    overflow-wrap: anywhere;
+}
+
+/* Progress bars */
+
+.dashboard-page .dashboard-progress {
+    width: 100%;
+    height: 9px;
+}
+
+.dashboard-page .dashboard-goal-progress {
+    display: block;
+    width: 100%;
+    height: 9px;
+}
+
+/* Buttons */
+
+.dashboard-page .btn {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Admin mentorship summary */
+
+.dashboard-page .dashboard-pending-box {
+    background: #fff4dc;
+}
+
+.dashboard-page .dashboard-accepted-box {
+    background: #e7f8ee;
+}
+
+/* Prevent wide content */
+
+.dashboard-page img,
+.dashboard-page progress {
+    max-width: 100%;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 991.98px) {
+
+    .dashboard-page .dashboard-hero {
+        padding: 24px !important;
+    }
+
+    .dashboard-page .page-title {
+        font-size: 27px;
+    }
+
+    .dashboard-page .panel {
+        padding: 20px;
+    }
+
+}
+
+/* =========================================
+   MOBILE PHONES
+========================================= */
+
+@media (max-width: 575.98px) {
+
+    .dashboard-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* Welcome section */
+
+    .dashboard-page .dashboard-hero {
+        padding: 19px !important;
+        margin-bottom: 18px !important;
+    }
+
+    .dashboard-page .page-title {
+        font-size: 23px;
+        line-height: 1.35;
+    }
+
+    .dashboard-page .dashboard-hero p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .dashboard-page .dashboard-main-button {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Statistics */
+
+    .dashboard-page .stat-card {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .dashboard-page .stat-card h2 {
+        font-size: 28px;
+        margin: 10px 0;
+    }
+
+    /* Panels */
+
+    .dashboard-page .panel {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    .dashboard-page .panel h5 {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+    /* Skill images */
+
+    .dashboard-page .dashboard-skill-image {
+        height: 155px;
+    }
+
+    .dashboard-page .dashboard-image-placeholder {
+        height: 155px;
+    }
+
+    /* Skill cards */
+
+    .dashboard-page .skill-tile {
+        padding: 14px;
+    }
+
+    .dashboard-page .skill-tile h6 {
+        font-size: 16px;
+    }
+
+    .dashboard-page .skill-tile p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* Buttons */
+
+    .dashboard-page .btn-sm {
+        padding: 8px 12px;
+    }
+
+}
+
+/* =========================================
+   VERY SMALL MOBILE PHONES
+========================================= */
+
+@media (max-width: 350px) {
+
+    .dashboard-page {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .dashboard-page .dashboard-hero {
+        padding: 15px !important;
+    }
+
+    .dashboard-page .page-title {
+        font-size: 21px;
+    }
+
+    .dashboard-page .stat-card {
+        padding: 15px;
+    }
+
+    .dashboard-page .stat-card h2 {
+        font-size: 25px;
+    }
+
+    .dashboard-page .panel {
+        padding: 14px;
+    }
+
+}
+/* Compact dashboard for small mobile screens */
+@media (max-width: 400px) {
+    .container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .dashboard-hero {
+        padding: 18px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .dashboard-hero .page-title {
+        font-size: 23px;
+        line-height: 1.3;
+    }
+
+    .dashboard-hero p {
+        font-size: 15px;
+        margin-top: 8px;
+    }
+
+    .dashboard-hero .btn {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .stat-card {
+        padding: 14px !important;
+    }
+
+    .stat-card h2 {
+        font-size: 25px;
+        margin: 8px 0;
+    }
+
+    .stat-card small,
+    .stat-card span {
+        font-size: 13px;
+    }
+
+    .panel {
+        padding: 16px !important;
+    }
+}

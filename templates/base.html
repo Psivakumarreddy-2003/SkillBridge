@@ -1,0 +1,371 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}SkillBridge{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- SkillBridge Favicon -->
+    <link rel="icon" type="image/png"
+          href="{% static 'images/favicon.png' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+{% load static %}
+
+<link rel="icon"
+      type="image/png"
+      href="{% static 'images/favicon.png' %}">
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark topbar">
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                Skill<span>Bridge</span>
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#nav"
+                    aria-controls="nav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="nav">
+
+                <div class="navbar-nav ms-auto">
+
+                    {% if request.session.student_id %}
+
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            Dashboard
+                        </a>
+
+                        <a class="nav-link" href="{% url 'explore_skills' %}">
+                            Explore Skills
+                        </a>
+
+                        {% if request.user.username == "Siva2003" %}
+
+                            <a class="nav-link" href="{% url 'skill_add' %}">
+                                Add Skill
+                            </a>
+
+                            <a class="nav-link" href="{% url 'my_skills' %}">
+                                My Listings
+                            </a>
+
+                            <a class="nav-link" href="{% url 'admin_students' %}">
+                                Manage Students
+                            </a>
+
+                            <a class="nav-link" href="{% url 'requests' %}">
+                                Mentorship Requests
+                            </a>
+
+                            <a class="nav-link" href="{% url 'chat_inbox' %}">
+                                Messages
+                            </a>
+
+                        {% else %}
+
+                            <a class="nav-link" href="{% url 'requests' %}">
+                                My Requests
+                            </a>
+
+                            <a class="nav-link" href="{% url 'goals' %}">
+                                Learning Goals
+                            </a>
+
+                            <a class="nav-link" href="{% url 'saved_skills' %}">
+                                Saved Skills
+                            </a>
+
+                            <a class="nav-link" href="{% url 'chat_inbox' %}">
+                                Messages
+                            </a>
+
+                        {% endif %}
+
+                        <!-- NOTIFICATIONS -->
+                        <a class="nav-link d-flex align-items-center gap-2"
+                           href="{% url 'notifications' %}">
+
+                            Notifications
+
+                            <span id="notification-badge"
+                                  class="badge rounded-pill bg-danger"
+                                  {% if unread_notification_count == 0 %}
+                                      style="display:none;"
+                                  {% endif %}>
+                                {{ unread_notification_count }}
+                            </span>
+
+                        </a>
+
+                        <a class="nav-link" href="{% url 'profile' %}">
+                            Profile
+                        </a>
+
+                        <!-- LOGOUT -->
+                        <form method="post"
+                              action="{% url 'logout' %}"
+                              class="d-inline">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-light ms-lg-2 mt-2 mt-lg-0">
+                                Logout
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <a class="nav-link" href="{% url 'login' %}">
+                            Login
+                        </a>
+
+                        <a class="btn btn-sm btn-primary ms-lg-2"
+                           href="{% url 'register' %}">
+                            Register
+                        </a>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NOTIFICATION POPUP -->
+    <div id="notification-toast"
+         class="alert alert-success shadow"
+         role="alert"
+         aria-live="polite"
+         style="
+            display:none;
+            position:fixed;
+            right:20px;
+            bottom:20px;
+            z-index:9999;
+            max-width:350px;
+         ">
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container py-4">
+
+        {% if messages %}
+            {% for message in messages %}
+
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            SkillBridge · Learn together, grow together
+        </div>
+    </footer>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- REAL-TIME WEBSOCKET -->
+    {% if request.session.student_id %}
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const badge = document.getElementById("notification-badge");
+        const toast = document.getElementById("notification-toast");
+
+        // Online users shared with inbox
+        window.skillBridgeOnlineUsers = new Set();
+
+        const protocol = window.location.protocol === "https:"
+            ? "wss://"
+            : "ws://";
+
+        const socket = new WebSocket(
+            protocol + window.location.host + "/ws/notifications/"
+        );
+
+        window.skillBridgeNotificationSocket = socket;
+
+        function showToast(message) {
+
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.style.display = "block";
+
+            clearTimeout(window.skillBridgeToastTimer);
+
+            window.skillBridgeToastTimer = setTimeout(function () {
+                toast.style.display = "none";
+            }, 5000);
+        }
+
+        socket.onmessage = function (event) {
+
+            let data;
+
+            try {
+                data = JSON.parse(event.data);
+            } catch (error) {
+                console.error("Invalid notification data:", error);
+                return;
+            }
+
+            // INITIAL ONLINE USERS
+            if (data.event === "online_users") {
+
+                window.skillBridgeOnlineUsers = new Set(
+                    (data.user_ids || []).map(Number)
+                );
+
+                window.dispatchEvent(
+                    new CustomEvent("skillbridge-online-users", {
+                        detail: {
+                            userIds: Array.from(
+                                window.skillBridgeOnlineUsers
+                            )
+                        }
+                    })
+                );
+
+                return;
+            }
+
+            // ONLINE / OFFLINE STATUS
+            if (data.event === "presence") {
+
+                const userId = Number(data.user_id);
+
+                if (data.online) {
+                    window.skillBridgeOnlineUsers.add(userId);
+                } else {
+                    window.skillBridgeOnlineUsers.delete(userId);
+                }
+
+                window.dispatchEvent(
+                    new CustomEvent("skillbridge-presence", {
+                        detail: {
+                            userId: userId,
+                            online: Boolean(data.online)
+                        }
+                    })
+                );
+
+                return;
+            }
+
+            // LIVE UNREAD MESSAGE COUNT
+            if (data.event === "unread_count_update") {
+
+                window.dispatchEvent(
+                    new CustomEvent("skillbridge-unread-count", {
+                        detail: {
+                            userId: Number(data.user_id),
+                            unreadCount: Number(data.unread_count)
+                        }
+                    })
+                );
+
+                return;
+            }
+
+            // NEW CHAT MESSAGE
+            if (data.event === "new_chat_message") {
+
+                showToast(
+                    "New message from " +
+                    data.sender_username + ": " +
+                    data.message
+                );
+
+                window.dispatchEvent(
+                    new CustomEvent("skillbridge-new-message", {
+                        detail: data
+                    })
+                );
+
+                return;
+            }
+
+            // NORMAL NOTIFICATIONS
+            if (data.event === "notification") {
+
+                if (badge) {
+
+                    let count = parseInt(
+                        badge.textContent.trim()
+                    ) || 0;
+
+                    count += 1;
+
+                    badge.textContent = count;
+                    badge.style.display = "inline-block";
+                }
+
+                showToast(
+                    data.message || "You have a new notification."
+                );
+            }
+        };
+
+        socket.onclose = function () {
+            console.log("Notification WebSocket disconnected.");
+        };
+
+        socket.onerror = function (error) {
+            console.log("Notification WebSocket error:", error);
+        };
+
+    });
+    </script>
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

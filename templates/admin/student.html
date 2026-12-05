@@ -1,0 +1,168 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Students | SkillBridge{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+    <div>
+        <span class="eyebrow">ADMIN WORKSPACE</span>
+
+        <h2 class="page-title">Student Management</h2>
+
+        <p class="muted mb-0">
+            View and manage registered SkillBridge students.
+        </p>
+    </div>
+
+    <div class="stat-card mt-3 mt-md-0">
+        <small>Total Students</small>
+        <h2>{{ total_students }}</h2>
+        <span>Registered accounts</span>
+    </div>
+
+</div>
+
+
+<!-- SEARCH -->
+<div class="panel mb-4">
+
+    <form method="get" class="row g-2">
+
+        <div class="col-md-10">
+            <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Search by name, username, email or department..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                Search
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- STUDENT LIST -->
+<div class="panel">
+
+    <h5 class="mb-4">Registered Students</h5>
+
+    <div class="row g-3">
+
+        {% for student in students %}
+
+        <div class="col-md-6 col-xl-4">
+
+            <div class="skill-tile h-100">
+
+                <!-- STUDENT PROFILE HEADER -->
+                <div class="d-flex align-items-center gap-3 mb-3">
+
+                    {% if student.profile_image %}
+
+                        <img
+                            src="{{ student.profile_image.url }}"
+                            alt="Student profile"
+                            class="rounded-circle"
+                            width="60"
+                            height="60"
+                            style="object-fit: cover;"
+                        >
+
+                    {% else %}
+
+                        <div
+                            class="rounded-circle d-flex align-items-center justify-content-center"
+                            style="width:60px;height:60px;background:#eee7ff;color:#6c4cf1;font-size:22px;font-weight:bold;"
+                        >
+                            {{ student.user.username|first|upper }}
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+
+                        <h6 class="mb-1">
+                            {{ student.user.get_full_name|default:student.user.username }}
+                        </h6>
+
+                        <small class="muted">
+                            @{{ student.user.username }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <!-- STUDENT DETAILS -->
+                <p class="mb-2">
+                    <strong>Email:</strong>
+                    {{ student.user.email|default:"Not provided" }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Department:</strong>
+                    {{ student.department|default:"Not provided" }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Year:</strong>
+                    {{ student.year_of_study|default:"Not provided" }}
+                </p>
+
+                <p class="mb-0">
+                    <strong>Bio:</strong>
+                    {{ student.bio|default:"No bio added"|truncatewords:15 }}
+                </p>
+
+
+                <!-- VIEW FULL PROFILE BUTTON -->
+                <div class="mt-3">
+
+                    <a
+                        href="{% url 'admin_student_detail' student.pk %}"
+                        class="btn btn-outline-primary btn-sm w-100"
+                    >
+                        View Full Profile →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center py-4">
+
+            <h5>No students found</h5>
+
+            <p class="muted">
+                No registered students match your search.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

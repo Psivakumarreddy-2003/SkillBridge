@@ -1,0 +1,273 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Explore Skills | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="skill-container">
+
+    <!-- PAGE HEADING -->
+    <div class="explore-heading">
+        <h1>Explore Skills</h1>
+        <p>Discover and learn new skills from students.</p>
+    </div>
+
+    <!-- SEARCH AND FILTER FORM -->
+    <form method="GET"
+          action="{% url 'explore_skills' %}"
+          class="search-form">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search skill name or description..."
+            value="{{ search_query }}"
+        >
+
+        <!-- CATEGORY FILTER -->
+        <select name="category" class="form-select">
+            <option value="">All Categories</option>
+
+            {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- LEVEL FILTER -->
+        <select name="level" class="form-select">
+            <option value="">All Difficulty Levels</option>
+
+            <option value="Beginner"
+                {% if selected_level == "Beginner" %}selected{% endif %}>
+                Beginner
+            </option>
+
+            <option value="Intermediate"
+                {% if selected_level == "Intermediate" %}selected{% endif %}>
+                Intermediate
+            </option>
+
+            <option value="Advanced"
+                {% if selected_level == "Advanced" %}selected{% endif %}>
+                Advanced
+            </option>
+        </select>
+
+        <!-- SORT -->
+        <select name="sort" class="form-select">
+            <option value="newest"
+                {% if selected_sort == "newest" %}selected{% endif %}>
+                Newest First
+            </option>
+
+            <option value="oldest"
+                {% if selected_sort == "oldest" %}selected{% endif %}>
+                Oldest First
+            </option>
+
+            <option value="name"
+                {% if selected_sort == "name" %}selected{% endif %}>
+                Skill Name (A-Z)
+            </option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="{% url 'explore_skills' %}"
+           class="btn btn-outline-secondary">
+            Reset
+        </a>
+
+    </form>
+
+    <!-- RESULTS COUNT -->
+    <p class="text-muted mt-3">
+        Showing {{ skills|length }} skill{{ skills|length|pluralize }}
+    </p>
+
+    <!-- SKILLS GRID -->
+    <div class="skill-grid">
+
+        {% for skill in skills %}
+
+        <div class="skill-card">
+
+            <!-- SKILL IMAGE -->
+            {% if skill.thumbnail %}
+                <img
+                    src="{{ skill.thumbnail.url }}"
+                    class="skill-image"
+                    alt="{{ skill.title }}"
+                    onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                    data-fallback="{% static 'images/default-skill.jpg' %}"
+                >
+
+            {% elif "python" in skill.title|lower %}
+                <img
+                    src="{% static 'images/python-programming.jpg' %}"
+                    class="skill-image"
+                    alt="Python Programming"
+                >
+
+            {% elif "web" in skill.title|lower %}
+                <img
+                    src="{% static 'images/web-development.jpg' %}"
+                    class="skill-image"
+                    alt="Web Development"
+                >
+
+            {% elif "data" in skill.title|lower %}
+                <img
+                    src="{% static 'images/data-science.jpg' %}"
+                    class="skill-image"
+                    alt="Data Science"
+                >
+
+            {% else %}
+                <img
+                    src="{% static 'images/default-skill.jpg' %}"
+                    class="skill-image"
+                    alt="Default Skill"
+                >
+            {% endif %}
+
+            <!-- SKILL TITLE -->
+            <h2>{{ skill.title }}</h2>
+
+            <!-- DESCRIPTION -->
+            <p class="skill-description">
+                {{ skill.description|default:"No description available." }}
+            </p>
+
+            <!-- AVERAGE RATING -->
+            <div class="skill-rating">
+
+                {% if skill.review_count %}
+                    <p>
+                        <strong>⭐ {{ skill.average_rating|floatformat:1 }}/5</strong>
+                    </p>
+
+                    <p>
+                        Based on {{ skill.review_count }}
+                        student review{{ skill.review_count|pluralize }}
+                    </p>
+                {% else %}
+                    <p>
+                        ⭐ No reviews yet
+                    </p>
+                {% endif %}
+
+            </div>
+
+            <!-- CATEGORY -->
+            <p>
+                <strong>Category:</strong>
+                {{ skill.category|default:"Not specified" }}
+            </p>
+
+            <!-- LEVEL -->
+            <p>
+                <strong>Level:</strong>
+                {{ skill.skill_level|default:"Not specified" }}
+            </p>
+
+            <!-- POSTED BY -->
+            <p>
+                <strong>Posted by:</strong>
+                {% if skill.owner %}
+                    {{ skill.owner.username }}
+                {% else %}
+                    Unknown
+                {% endif %}
+            </p>
+
+            <!-- VIEW DETAILS -->
+            <a href="{% url 'skill_detail' pk=skill.pk %}"
+               class="view-btn">
+                View Details
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-skills">
+            <h3>No skills found!</h3>
+            <p>Try changing your search or filters.</p>
+
+            <a href="{% url 'explore_skills' %}"
+               class="btn btn-primary">
+                View All Skills
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- PAGINATION -->
+    {% if is_paginated %}
+    <div class="pagination-container mt-5">
+
+        <nav aria-label="Skills pagination">
+            <ul class="pagination justify-content-center">
+
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% querystring page=page_obj.previous_page_number %}">
+                            Previous
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{% querystring page=num %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% querystring page=page_obj.next_page_number %}">
+                            Next
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+
+        <p class="text-center text-muted">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </p>
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

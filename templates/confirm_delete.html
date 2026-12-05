@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<div class="form-shell"><h2>Delete listing?</h2><p>Are you sure you want to delete “{{ object }}”?</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Confirm delete</button> <a href="{% url 'my_skills' %}">Cancel</a></form></div>{% endblock %}

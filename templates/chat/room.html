@@ -1,0 +1,435 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ chat_user.username }} | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0 rounded-4">
+
+        <div class="card-header bg-primary text-white p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">
+                        {{ chat_user.get_full_name|default:chat_user.username }}
+                    </h5>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="status-dot"
+                              style="width:9px;height:9px;border-radius:50%;background:#adb5bd;display:inline-block;">
+                        </span>
+
+                        <small id="online-status">Checking status...</small>
+                    </div>
+                </div>
+
+                <a href="{% url 'chat_inbox' %}" class="btn btn-light btn-sm">
+                    Back
+                </a>
+            </div>
+        </div>
+
+        <div id="chat-messages"
+             class="card-body p-4"
+             style="height:450px; overflow-y:auto; background:#f8f9fc;">
+
+            {% for chat in chat_messages %}
+
+                {% if chat.sender_id == request.user.id %}
+
+                    <div class="d-flex justify-content-end mb-3">
+                        <div class="bg-primary text-white rounded-3 p-3"
+                             style="max-width:75%;">
+
+                            <p class="mb-1 message-text">{{ chat.message }}</p>
+
+                            <small class="text-white-50">
+                                You · {{ chat.created_at|date:"d M, h:i A" }}
+
+                                <span class="message-receipt ms-2"
+                                      data-message-id="{{ chat.id }}"
+                                      title="{% if chat.is_read %}Read{% elif chat.is_delivered %}Delivered{% else %}Sent{% endif %}">
+                                    {% if chat.is_read %}
+                                        <span style="color:#8fd3ff;">✓✓</span>
+                                    {% elif chat.is_delivered %}
+                                        ✓✓
+                                    {% else %}
+                                        ✓
+                                    {% endif %}
+                                </span>
+                            </small>
+
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <div class="d-flex justify-content-start mb-3">
+                        <div class="bg-white border rounded-3 p-3"
+                             style="max-width:75%;">
+
+                            <p class="mb-1 message-text">{{ chat.message }}</p>
+
+                            <small class="text-muted">
+                                {{ chat.sender.username }} ·
+                                {{ chat.created_at|date:"d M, h:i A" }}
+                            </small>
+
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            {% empty %}
+
+                <div class="text-center text-muted py-5" id="empty-chat">
+                    <h5>No messages yet</h5>
+                    <p>Start your conversation below.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="px-4 pb-2" style="background:#f8f9fc;">
+            <small id="typing-indicator"
+                   class="text-muted"
+                   style="display:none;">
+            </small>
+        </div>
+
+        <div class="card-footer bg-white p-3">
+            <form method="POST" id="chat-form">
+                {% csrf_token %}
+
+                <div class="input-group">
+                    <textarea
+                        name="message"
+                        id="message-input"
+                        class="form-control"
+                        placeholder="Type your message..."
+                        maxlength="5000"
+                        rows="2"
+                        required></textarea>
+
+                    <button type="submit" class="btn btn-primary">
+                        Send
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatBox = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const messageInput = document.getElementById("message-input");
+
+   const currentUserId = Number("{{ request.user.id }}");
+   const otherUserId = Number("{{ chat_user.id }}");
+   
+   console.log("Current User ID:", currentUserId);
+   console.log("Other User ID:", otherUserId);
+   
+   const statusText = document.getElementById("online-status");
+   const statusDot = document.getElementById("status-dot");
+   const typingIndicator = document.getElementById("typing-indicator");
+
+    const protocol =
+        window.location.protocol === "https:" ? "wss://" : "ws://";
+
+    const chatSocket = new WebSocket(
+        protocol + window.location.host +
+        "/ws/chat/" + otherUserId + "/"
+    );
+
+    let typingTimer = null;
+    let isTyping = false;
+
+    function updateStatus(online) {
+
+        statusText.textContent = online ? "Online" : "Offline";
+
+        statusDot.style.backgroundColor =
+            online ? "#20c997" : "#adb5bd";
+    }
+
+    function scrollToBottom() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendTypingStatus(typing) {
+
+        if (chatSocket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+
+        chatSocket.send(JSON.stringify({
+            event: "typing",
+            is_typing: typing
+        }));
+    }
+
+    // Update sent, delivered and read ticks
+    function updateReceipt(messageId, state) {
+
+        const receipts = document.querySelectorAll(
+            ".message-receipt"
+        );
+
+        receipts.forEach(function (receipt) {
+
+            if (Number(receipt.dataset.messageId) !== Number(messageId)) {
+                return;
+            }
+
+            receipt.textContent = "✓✓";
+
+            if (state === "read") {
+
+                receipt.style.color = "#8fd3ff";
+                receipt.title = "Read";
+
+            } else {
+
+                receipt.style.color = "rgba(255,255,255,0.7)";
+                receipt.title = "Delivered";
+            }
+        });
+    }
+
+    function addMessage(data) {
+
+        const emptyMessage = document.getElementById("empty-chat");
+
+        if (emptyMessage) {
+            emptyMessage.remove();
+        }
+
+        // Avoid displaying the same message twice
+        if (data.message_id) {
+
+            const existingMessage = document.querySelector(
+                '[data-chat-message-id="' + Number(data.message_id) + '"]'
+            );
+
+            if (existingMessage) {
+                return;
+            }
+        }
+
+        const isMine = Number(data.sender_id) === currentUserId;
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = isMine
+            ? "d-flex justify-content-end mb-3"
+            : "d-flex justify-content-start mb-3";
+
+        if (data.message_id) {
+            wrapper.dataset.chatMessageId = data.message_id;
+        }
+
+        const bubble = document.createElement("div");
+
+        bubble.className = isMine
+            ? "bg-primary text-white rounded-3 p-3"
+            : "bg-white border rounded-3 p-3";
+
+        bubble.style.maxWidth = "75%";
+
+        const message = document.createElement("p");
+        message.className = "mb-1 message-text";
+        message.textContent = data.message;
+
+        const time = document.createElement("small");
+
+        time.className = isMine
+            ? "text-white-50"
+            : "text-muted";
+
+        time.textContent = isMine
+            ? "You · " + data.created_at
+            : data.sender_username + " · " + data.created_at;
+
+        bubble.appendChild(message);
+
+        // Show receipt only for messages sent by current user
+        if (isMine) {
+
+            const receipt = document.createElement("span");
+
+            receipt.className = "message-receipt ms-2";
+            receipt.dataset.messageId = data.message_id;
+            receipt.textContent = "✓";
+            receipt.title = "Sent";
+
+            time.appendChild(receipt);
+        }
+
+        bubble.appendChild(time);
+        wrapper.appendChild(bubble);
+        chatBox.appendChild(wrapper);
+
+        scrollToBottom();
+    }
+
+    chatSocket.onopen = function () {
+        console.log("Chat connected successfully.");
+    };
+
+    chatSocket.onmessage = function (event) {
+
+        const data = JSON.parse(event.data);
+
+        // Online / Offline status
+        if (data.event === "presence") {
+
+            if (Number(data.user_id) === otherUserId) {
+                updateStatus(data.online);
+            }
+
+            return;
+        }
+
+        // Typing indicator
+        if (data.event === "typing") {
+
+            if (Number(data.user_id) === otherUserId) {
+
+                if (data.is_typing) {
+
+                    typingIndicator.textContent =
+                        data.username + " is typing...";
+
+                    typingIndicator.style.display = "block";
+
+                } else {
+
+                    typingIndicator.textContent = "";
+                    typingIndicator.style.display = "none";
+                }
+            }
+
+            return;
+        }
+
+        // Message delivered
+        if (data.event === "delivery") {
+
+            updateReceipt(data.message_id, "delivered");
+
+            return;
+        }
+
+        // Message read
+        if (data.event === "read") {
+            console.log("READ EVENT RECEIVED:", data);
+            console.log("Other User ID:", otherUserId);
+            
+            if (Number(data.reader_id) === otherUserId) {
+                data.message_ids.forEach(function (messageId) {
+                    console.log("Updating message:", messageId);
+                    updateReceipt(messageId, "read");
+                });
+            }
+
+            return;
+        }
+
+        // New chat message
+        if (data.event === "message" || data.message !== undefined) {
+            addMessage(data);
+        }
+    };
+
+    chatSocket.onclose = function () {
+
+        updateStatus(false);
+        typingIndicator.style.display = "none";
+
+        console.log("Chat connection closed.");
+    };
+
+    chatSocket.onerror = function () {
+
+        updateStatus(false);
+
+        console.log("Chat connection error.");
+    };
+
+    // Detect typing
+    messageInput.addEventListener("input", function () {
+
+        const hasText = messageInput.value.trim().length > 0;
+
+        if (hasText && !isTyping) {
+
+            isTyping = true;
+            sendTypingStatus(true);
+        }
+
+        clearTimeout(typingTimer);
+
+        if (hasText) {
+
+            typingTimer = setTimeout(function () {
+
+                isTyping = false;
+                sendTypingStatus(false);
+
+            }, 1500);
+
+        } else {
+
+            isTyping = false;
+            sendTypingStatus(false);
+        }
+    });
+
+    // Stop typing after sending a message
+    chatForm.addEventListener("submit", function (event) {
+
+        const message = messageInput.value.trim();
+
+        if (!message) {
+            event.preventDefault();
+            return;
+        }
+
+        if (chatSocket.readyState !== WebSocket.OPEN) {
+
+            event.preventDefault();
+
+            alert("Chat connection is not ready. Please try again.");
+
+            return;
+        }
+
+        isTyping = false;
+
+        clearTimeout(typingTimer);
+
+        sendTypingStatus(false);
+    });
+
+    window.addEventListener("beforeunload", function () {
+
+        if (chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.close();
+        }
+    });
+
+    scrollToBottom();
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,291 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ skill.title }} | SkillBridge
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- SKILL DETAILS -->
+    <div class="row g-4 align-items-stretch">
+
+        <!-- SKILL IMAGE -->
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm h-100 overflow-hidden">
+
+                {% if skill.thumbnail %}
+                    <img
+                        src="{{ skill.thumbnail.url }}"
+                        alt="{{ skill.title }}"
+                        class="w-100 h-100"
+                        style="min-height: 320px; max-height: 430px; object-fit: cover;"
+                    >
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center"
+                         style="min-height: 320px;">
+                        <p class="text-muted mb-0">No image available</p>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- SKILL INFORMATION -->
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm p-4 h-100">
+
+                <div class="mb-3">
+
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                        {{ skill.category }}
+                    </span>
+
+                    <span class="badge bg-success-subtle text-success px-3 py-2 ms-2">
+                        {{ skill.skill_level }}
+                    </span>
+
+                </div>
+
+                <h1 class="fw-bold mb-3">
+                    {{ skill.title }}
+                </h1>
+
+                <p class="text-muted mb-4">
+                    Offered by
+                    <strong>{{ skill.owner.username }}</strong>
+                </p>
+
+                <h5 class="fw-bold mb-2">About this Skill</h5>
+
+                <p class="text-secondary" style="line-height: 1.8;">
+                    {{ skill.description }}
+                </p>
+
+                <hr>
+
+                <!-- ADMIN ACTIONS -->
+                {% if request.user.username == "Siva2003" %}
+
+                    <h6 class="fw-bold mb-3">Manage Skill</h6>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a href="{% url 'skill_edit' skill.pk %}"
+                           class="btn btn-outline-primary">
+                            Edit Skill
+                        </a>
+
+                        <a href="{% url 'skill_delete' skill.pk %}"
+                           class="btn btn-outline-danger">
+                            Delete Skill
+                        </a>
+
+                    </div>
+
+                <!-- STUDENT ACTIONS -->
+                {% elif request.user.id != skill.owner_id %}
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a href="{% url 'request_add' skill.pk %}"
+                           class="btn btn-primary px-4">
+                            Send Mentorship Request
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'save_skill' skill.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-outline-warning px-4">
+
+                                {% if is_saved %}
+                                    ★ Remove Saved Skill
+                                {% else %}
+                                    🔖 Save Skill
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STUDENT REVIEWS AND RATINGS -->
+    <div class="card border-0 shadow-sm p-4 mt-4">
+
+        <h3 class="fw-bold mb-4">Student Reviews</h3>
+
+        {% if total_reviews > 0 %}
+
+            <div class="row align-items-center">
+
+                <!-- AVERAGE RATING -->
+                <div class="col-md-4 text-center mb-4 mb-md-0">
+
+                    <h1 class="display-3 fw-bold text-warning mb-1">
+                        {{ average_rating|floatformat:1 }}
+                    </h1>
+
+                    <h4 class="text-warning mb-2">
+                        {{ filled_stars }}{{ empty_stars }}
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        Based on {{ total_reviews }}
+                        student review{{ total_reviews|pluralize }}
+                    </p>
+
+                </div>
+
+                <!-- RATING DISTRIBUTION -->
+                <div class="col-md-8">
+
+                    <h5 class="fw-semibold mb-3">
+                        Rating Distribution
+                    </h5>
+
+                    {% for item in rating_distribution %}
+
+                        <div class="row align-items-center mb-3">
+
+                            <div class="col-2">
+                                {{ item.rating }} ⭐
+                            </div>
+
+                            <div class="col-7">
+
+                                <div class="progress"
+                                     style="height: 12px;">
+
+                                    <div
+                                        class="progress-bar bg-warning"
+                                        role="progressbar"
+                                        style="width: {{ item.percentage|default:0 }}%;"
+                                        aria-valuenow="{{ item.percentage|default:0 }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-3 text-muted small">
+                                {{ item.count }}
+                                review{{ item.count|pluralize }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-4">
+
+                <h5 class="text-muted">
+                    No reviews yet
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Be the first student to review this skill!
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <!-- WRITE REVIEW -->
+        {% if can_review %}
+
+            <div class="mt-4">
+
+                <a href="{% url 'review_add' skill.pk %}"
+                   class="btn btn-primary">
+                    Write a Review
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- ALL STUDENT REVIEWS -->
+    <div class="card border-0 shadow-sm p-4 mt-4">
+
+        <h4 class="fw-bold mb-4">All Reviews</h4>
+
+        {% if reviews %}
+
+            {% for review in reviews %}
+
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <h6 class="fw-bold mb-0">
+                            {{ review.reviewer.username }}
+                        </h6>
+
+                        <small class="text-muted">
+                            {{ review.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                    </div>
+
+                    <p class="text-warning mt-2 mb-2">
+                        ⭐ {{ review.rating }}/5
+                    </p>
+
+                    {% if review.feedback %}
+
+                        <p class="text-secondary mb-0">
+                            {{ review.feedback }}
+                        </p>
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            No written feedback.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="alert alert-light border mb-0">
+                No student reviews have been submitted yet.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

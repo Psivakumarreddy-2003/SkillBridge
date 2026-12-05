@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<div class="form-shell wide">
+  <span class="eyebrow">YOUR DETAILS</span>
+  <h2>Student profile</h2>
+  {% if profile.profile_image %}<img
+    class="avatar mb-3"
+    src="{{ profile.profile_image.url }}"
+    alt="Profile"
+  />{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">
+      Save profile
+    </button>
+  </form>
+</div>
+{% endblock %}

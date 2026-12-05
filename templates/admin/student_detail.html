@@ -1,0 +1,414 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Profile | SkillBridge{% endblock %}
+
+{% block content %}
+
+<!-- BACK BUTTON -->
+<div class="mb-4">
+    <a href="{% url 'admin_students' %}"
+       class="btn btn-outline-primary btn-sm">
+        ← Back to Students
+    </a>
+</div>
+
+<!-- STUDENT PROFILE HEADER -->
+<div class="panel mb-4">
+    <div class="text-center">
+
+        {% if student.profile_image %}
+            <img
+                src="{{ student.profile_image.url }}"
+                alt="Student Profile"
+                class="rounded-circle mb-3"
+                width="120"
+                height="120"
+                style="object-fit: cover;"
+            >
+        {% else %}
+            <div
+                class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                style="width:120px;height:120px;background:#eee7ff;color:#6c4cf1;font-size:40px;font-weight:bold;"
+            >
+                {{ student.user.username|first|upper }}
+            </div>
+        {% endif %}
+
+        <h2>
+            {{ student.user.get_full_name|default:student.user.username }}
+        </h2>
+
+        <p class="muted mb-0">
+            @{{ student.user.username }}
+        </p>
+
+        <span class="badge bg-success mt-2">
+            Student Account
+        </span>
+
+    </div>
+</div>
+
+<!-- ACTIVITY OVERVIEW -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card h-100">
+            <small>Skills Posted</small>
+            <h2>{{ student_skills_count|default_if_none:0 }}</h2>
+            <span>Total skills</span>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card h-100">
+            <small>Requests Sent</small>
+            <h2>{{ total_requests_count|default_if_none:0 }}</h2>
+            <span>Mentorship requests</span>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card h-100">
+            <small>Learning Goals</small>
+            <h2>{{ total_goals_count|default_if_none:0 }}</h2>
+            <span>Total goals</span>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="stat-card h-100">
+            <small>Goals Completed</small>
+            <h2>{{ completed_goals_count|default_if_none:0 }}</h2>
+            <span>Completed goals</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- PERSONAL INFORMATION -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">Personal Information</h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <strong>Full Name:</strong>
+            <p>{{ student.user.get_full_name|default:"Not provided" }}</p>
+        </div>
+
+        <div class="col-md-6">
+            <strong>Username:</strong>
+            <p>{{ student.user.username }}</p>
+        </div>
+
+        <div class="col-md-6">
+            <strong>Email:</strong>
+            <p>{{ student.user.email|default:"Not provided" }}</p>
+        </div>
+
+        <div class="col-md-6">
+            <strong>Location:</strong>
+            <p>{{ student.location|default:"Not provided" }}</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ACADEMIC INFORMATION -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">Academic Information</h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <strong>Department:</strong>
+            <p>{{ student.department|default:"Not provided" }}</p>
+        </div>
+
+        <div class="col-md-6">
+            <strong>Year of Study:</strong>
+            <p>{{ student.year_of_study|default:"Not provided" }}</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ABOUT STUDENT -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">About Student</h5>
+
+    <p class="mb-0">
+        {{ student.bio|default:"No bio added." }}
+    </p>
+
+</div>
+
+<!-- SKILLS TO TEACH AND LEARN -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6">
+        <div class="panel h-100">
+            <h5 class="mb-3">Skills to Teach</h5>
+
+            <p class="mb-0">
+                {{ student.skills_to_teach|default:"Not provided" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="panel h-100">
+            <h5 class="mb-3">Skills to Learn</h5>
+
+            <p class="mb-0">
+                {{ student.skills_to_learn|default:"Not provided" }}
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!-- SKILLS POSTED -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">Skills Posted</h5>
+
+    <div class="row g-3">
+
+        {% for skill in student_skills %}
+
+            <div class="col-md-6 col-lg-4">
+                <div class="skill-tile h-100">
+
+                    <span class="tag">
+                        {{ skill.category }}
+                    </span>
+
+                    <h6 class="mt-2">
+                        {{ skill.title }}
+                    </h6>
+
+                    <p>
+                        {{ skill.description|truncatewords:20 }}
+                    </p>
+
+                    <small>
+                        Level: {{ skill.skill_level }}
+                    </small>
+
+                    <br>
+
+                    <small class="muted">
+                        Added: {{ skill.created_at|date:"d M Y" }}
+                    </small>
+
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <p class="muted mb-0">
+                    This student has not posted any skills.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- MENTORSHIP REQUESTS -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">Mentorship Requests Sent</h5>
+
+    <!-- REQUEST STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100">
+                <small>Total Requests</small>
+                <h2>{{ total_requests_count|default_if_none:0 }}</h2>
+                <span>Requests sent</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100">
+                <small>Accepted</small>
+                <h2>{{ accepted_requests_count|default_if_none:0 }}</h2>
+                <span>Successful connections</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100">
+                <small>Pending</small>
+                <h2>{{ pending_requests_count|default_if_none:0 }}</h2>
+                <span>Awaiting response</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100">
+                <small>Rejected</small>
+                <h2>{{ rejected_requests_count|default_if_none:0 }}</h2>
+                <span>Unsuccessful requests</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REQUEST TABLE -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Mentor</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for mentorship_request in student_requests %}
+
+                    <tr>
+
+                        <td>
+                            {{ mentorship_request.skill.title }}
+                        </td>
+
+                        <td>
+                            {{ mentorship_request.mentor.username }}
+                        </td>
+
+                        <td>
+
+                            {% if mentorship_request.status == "Accepted" %}
+                                <span class="badge bg-success">
+                                    Accepted
+                                </span>
+
+                            {% elif mentorship_request.status == "Pending" %}
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+
+                            {% elif mentorship_request.status == "Rejected" %}
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% elif mentorship_request.status == "Cancelled" %}
+                                <span class="badge bg-secondary">
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ mentorship_request.status }}
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ mentorship_request.created_at|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center muted">
+                            No mentorship requests sent.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- LEARNING GOALS -->
+<div class="panel mb-4">
+
+    <h5 class="mb-3">Learning Goals</h5>
+
+    <div class="row g-3">
+
+        {% for goal in student_goals %}
+
+            <div class="col-md-6">
+
+                <div class="skill-tile h-100">
+
+                    <h6>{{ goal.skill_name }}</h6>
+
+                    <p>
+                        {{ goal.description|default:"No description provided." }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <small>
+                            {{ goal.status }}
+                        </small>
+
+                        <strong>
+                            {{ goal.progress_percentage|default_if_none:0 }}%
+                        </strong>
+
+                    </div>
+
+                    <progress
+                        class="goal-progress mt-2"
+                        value="{{ goal.progress_percentage|default_if_none:0 }}"
+                        max="100">
+                    </progress>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <p class="muted mb-0">
+                    No learning goals added yet.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- BACK TO STUDENTS -->
+<div class="text-center mb-4">
+
+    <a href="{% url 'admin_students' %}"
+       class="btn btn-primary">
+        ← Back to Student Management
+    </a>
+
+</div>
+
+{% endblock %}

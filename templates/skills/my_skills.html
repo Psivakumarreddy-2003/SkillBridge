@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}<div class="d-flex justify-content-between mb-4"><h2 class="page-title">My skill listings</h2><a class="btn btn-primary" href="{% url 'skill_add' %}">+ Add skill</a></div><div class="row g-3">{% for skill in skills %}<div class="col-md-6"><div class="panel"><h5>{{ skill.title }}</h5><p class="muted">{{ skill.description|truncatewords:20 }}</p><a href="{% url 'skill_edit' skill.pk %}">Edit</a> · <a href="{% url 'skill_delete' skill.pk %}">Delete</a></div></div>{% empty %}<p>You have not published a skill yet.</p>{% endfor %}</div>{% endblock %}
+{% if request.user.is_staff %}
+    <a class="btn btn-primary" href="{% url 'skill_add' %}">
+        + Add Skill
+    </a>
+{% endif %}
+
+
+{% if request.user.username == "Siva2003" %}
+
+    <a href="{% url 'skill_add' %}" class="btn btn-primary">
+        + Add Skill
+    </a>
+
+{% endif %}

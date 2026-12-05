@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Notifications | SkillBridge
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="page-title">Notifications</h2>
+            <p class="muted mb-0">
+                Stay updated with your SkillBridge activities.
+            </p>
+        </div>
+
+        <!-- Mark All as Read -->
+        <form method="post">
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="btn btn-outline-primary btn-sm"
+            >
+                Mark All as Read
+            </button>
+        </form>
+
+    </div>
+
+    <!-- Notifications List -->
+    <div class="panel">
+
+        {% for n in notifications %}
+
+            <div class="request-row {% if not n.is_read %}unread{% endif %}">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                    <!-- Notification Message -->
+                    <div class="flex-grow-1">
+
+                        <p class="mb-1">
+                            {% if not n.is_read %}
+                                <span class="badge bg-primary">
+                                    New
+                                </span>
+                            {% endif %}
+
+                            {{ n.message }}
+                        </p>
+
+                        <small class="muted">
+                            {{ n.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                    </div>
+
+                    <!-- Individual Read Button -->
+                    {% if not n.is_read %}
+
+                        <form
+                            method="post"
+                            action="{% url 'notification_mark_read' n.pk %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-success btn-sm"
+                            >
+                                ✓ Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <span class="badge bg-success">
+                            Read
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="text-center py-5">
+
+                <h5>No Notifications</h5>
+
+                <p class="muted mb-0">
+                    You're all caught up!
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
