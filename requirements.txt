@@ -5,3 +5,4 @@ daphne==4.2.3
 mysqlclient==2.3.2
 Pillow==13.0.0
 python-dotenv==1.2.4
+PyMySQL==1.1.2
