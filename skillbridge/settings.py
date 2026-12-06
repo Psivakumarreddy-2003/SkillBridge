@@ -23,6 +23,13 @@ ALLOWED_HOSTS = [
     "localhost",
     ".onrender.com",
 ]
+# CSRF protection for the deployed Render website
+CSRF_TRUSTED_ORIGINS = [
+    "https://skillbridge-xwwq.onrender.com",
+]
+
+# Tell Django that Render forwards HTTPS requests
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # INSTALLED APPLICATIONS
 INSTALLED_APPS = [
